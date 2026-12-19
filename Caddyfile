@@ -1,0 +1,9 @@
+{$FS_DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy filestation:8080 {
+		flush_interval -1
+	}
+	request_body {
+		max_size 10GB
+	}
+}

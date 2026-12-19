@@ -1,0 +1,47 @@
+services:
+  filestation:
+    build: .
+    image: filestation-v2:local
+    restart: unless-stopped
+    ports:
+      - "${FS_BIND:-127.0.0.1:8080}:8080"
+    environment:
+      FS_LISTEN: ":8080"
+      FS_DIR: "/data"
+      FS_STATE_DIR: "/state"
+      FS_TRUST_PROXY: "${FS_TRUST_PROXY:-true}"
+      FS_BASE_URL: "${FS_BASE_URL:-}"
+      FS_PUBLIC: "${FS_PUBLIC:-false}"
+      # Optional: bootstrap admin on first boot (leave blank to use the web setup wizard).
+      FS_ADMIN_USER: "${FS_ADMIN_USER:-admin}"
+      FS_ADMIN_PASSWORD: "${FS_ADMIN_PASSWORD:-}"
+    volumes:
+      - ./data:/data
+      - ./state:/state
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Optional automatic HTTPS reverse proxy:
+  #   FS_DOMAIN=files.example.com docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FS_DOMAIN: "${FS_DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - filestation
+
+volumes:
+  caddy_data:
+  caddy_config:

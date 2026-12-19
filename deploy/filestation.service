@@ -1,0 +1,25 @@
+[Unit]
+Description=FileStation v2 Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=filestation
+Group=filestation
+EnvironmentFile=/etc/filestation/filestation.env
+ExecStart=/usr/local/bin/filestation serve
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/filestation/files /var/lib/filestation
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

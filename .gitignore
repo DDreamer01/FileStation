@@ -1,0 +1,9 @@
+dist/
+internal/webui/dist/
+web/node_modules/
+data/
+state/
+*.db
+*.db-shm
+*.db-wal
+.env
